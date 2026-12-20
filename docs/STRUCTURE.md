@@ -5,6 +5,7 @@ and the built React frontend on one port.
 
 ```text
 StarWatch/
+├── .github/dependabot.yml      Weekly dependency update pull requests
 ├── .github/workflows/ci.yml    Typecheck, tests, build, multi-arch image to GHCR
 ├── Dockerfile                  Multi-stage build (deps, build, slim runtime)
 ├── docker-compose.yml          Runs the published GHCR image with a /data volume
