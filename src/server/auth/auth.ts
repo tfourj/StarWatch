@@ -4,6 +4,7 @@ import { twoFactor as twoFactorPlugin } from "better-auth/plugins";
 import type { AppConfig } from "../config";
 import type { DB } from "../db/client";
 import { account, session, twoFactor, user, verification } from "../db/schema";
+import { CLIENT_IP_HEADER } from "../lib/client-ip";
 import { logger } from "../logger";
 import { queueLoginAlerts } from "../services/login-alerts";
 import { loginAlertsPlugin } from "./login-alerts";
@@ -49,7 +50,7 @@ export function createAuth(db: DB, config: AppConfig) {
     },
     advanced: {
       useSecureCookies: config.baseUrl.startsWith("https://"),
-      ipAddress: { ipAddressHeaders: ["cf-connecting-ip", "x-real-ip", "x-forwarded-for"] },
+      ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] },
     },
     plugins: [
       // Authenticator app codes with single-use backup codes. Only password sign-ins ask for a code.

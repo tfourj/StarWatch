@@ -3,7 +3,8 @@ import { Hono } from "hono";
 import type { AuthedEnv } from "../auth/middleware";
 import { getDb } from "../db/client";
 import { account, user } from "../db/schema";
-import { clientIp, HttpError, readJson } from "../lib/http";
+import { clientIp } from "../lib/client-ip";
+import { HttpError, readJson } from "../lib/http";
 import { getLoginAlertChannelIds, sendLoginAlerts, setLoginAlertChannelIds } from "../services/login-alerts";
 
 /** Two-factor needs a password, so GitHub-only accounts cannot turn it on. */

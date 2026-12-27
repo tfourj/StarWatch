@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import { getDb } from "../db/client";
 import { webhookDeliveries } from "../db/schema";
 import { verifySignature } from "../github/signature";
-import { clientIp } from "../lib/http";
+import { clientIp } from "../lib/client-ip";
 import { logger } from "../logger";
 import { getWebhookSecret } from "../services/settings";
 import { handlePing, handleStarWebhook, isStarPayload, type PingPayload } from "../services/webhooks";
