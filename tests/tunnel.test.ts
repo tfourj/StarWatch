@@ -75,6 +75,7 @@ describe("webhook url with a tunnel", () => {
       allowRegistration: false,
       timezone: "UTC",
       github: null,
+      trustProxy: true,
       isProduction: false,
     });
   });
