@@ -87,6 +87,10 @@ export interface Repo {
   fork: boolean;
   archived: boolean;
   starCount: number;
+  /** When the repository was created on GitHub. */
+  githubCreatedAt: string | null;
+  /** Last push on GitHub. */
+  githubPushedAt: string | null;
   monitored: boolean;
   mode: RepoMode;
   hookId: number | null;

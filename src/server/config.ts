@@ -13,6 +13,8 @@ export interface AppConfig {
   betterAuthSecret: string;
   encryptionSecret: string;
   allowRegistration: boolean;
+  /** Read the client IP from proxy headers. Turn off when the app is reachable without a reverse proxy. */
+  trustProxy: boolean;
   timezone: string;
   github: { clientId: string; clientSecret: string } | null;
   isProduction: boolean;
@@ -105,6 +107,7 @@ function loadConfig(): AppConfig {
     dbPath: process.env.DATABASE_PATH ?? path.join(dataDir, "starwatch.db"),
     ...resolveSecrets(dataDir),
     allowRegistration: parseBool(process.env.ALLOW_REGISTRATION),
+    trustProxy: parseBool(process.env.TRUST_PROXY, true),
     timezone: process.env.TZ || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
     github: githubId && githubSecret ? { clientId: githubId, clientSecret: githubSecret } : null,
     isProduction,

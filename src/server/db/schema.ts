@@ -152,6 +152,10 @@ export const repositories = sqliteTable(
     fork: integer("fork", { mode: "boolean" }).notNull().default(false),
     archived: integer("archived", { mode: "boolean" }).notNull().default(false),
     starCount: integer("star_count").notNull().default(0),
+    /** When the repository was created on GitHub, null until the next sync. */
+    githubCreatedAt: integer("github_created_at", { mode: "timestamp_ms" }),
+    /** Last push on GitHub, null for empty repositories. */
+    githubPushedAt: integer("github_pushed_at", { mode: "timestamp_ms" }),
     monitored: integer("monitored", { mode: "boolean" }).notNull().default(false),
     mode: text("mode", { enum: REPO_MODES }).notNull().default("webhook"),
     hookId: integer("hook_id"),

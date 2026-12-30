@@ -22,12 +22,3 @@ export function parseId(value: string | undefined): number {
   if (!Number.isInteger(id) || id <= 0) throw new HttpError(400, "Invalid id");
   return id;
 }
-
-export function clientIp(c: Context): string | null {
-  return (
-    c.req.header("cf-connecting-ip") ??
-    c.req.header("x-real-ip") ??
-    c.req.header("x-forwarded-for")?.split(",")[0]?.trim() ??
-    null
-  );
-}

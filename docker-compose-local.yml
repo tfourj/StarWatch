@@ -13,6 +13,8 @@ services:
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-}
       ENCRYPTION_SECRET: ${ENCRYPTION_SECRET:-}
       ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-false}
+      # Set to false when the app is reachable without a reverse proxy
+      TRUST_PROXY: ${TRUST_PROXY:-true}
       TZ: ${TZ:-UTC}
       # Optional GitHub OAuth login
       GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}

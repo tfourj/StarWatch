@@ -19,6 +19,7 @@
     "screenshots": "sh scripts/screenshots.sh"
   },
   "dependencies": {
+    "@hono/bun": "^1.0.3",
     "@tanstack/react-query": "^5.108.9",
     "better-auth": "^1.7.31",
     "class-variance-authority": "^0.7.1",

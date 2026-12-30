@@ -68,6 +68,7 @@ beforeEach(() => {
     allowRegistration: true,
     timezone: "UTC",
     github: null,
+    trustProxy: true,
     isProduction: false,
   });
   ctx.db.insert(user).values({ id: "u1", name: "Owner", email: "o@example.com", role: "admin" }).run();

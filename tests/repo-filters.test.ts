@@ -26,6 +26,8 @@ function repo(fullName: string, extra: Partial<Repo> = {}): Repo {
     fork: false,
     archived: false,
     starCount: 0,
+    githubCreatedAt: null,
+    githubPushedAt: null,
     monitored: true,
     mode: "webhook",
     hookId: null,
@@ -61,6 +63,17 @@ describe("sortRepos", () => {
 
   test("sorts by stars ascending with name as tie breaker", () => {
     expect(names(sortRepos(repos, "stars-asc"))).toEqual(["o/beta", "o/gamma", "o/Alpha"]);
+  });
+
+  test("sorts by creation and push date with missing dates last", () => {
+    const dated = [
+      repo("o/empty"),
+      repo("o/blank"),
+      repo("o/old", { githubCreatedAt: "2024-01-01T00:00:00Z", githubPushedAt: "2026-06-01T00:00:00Z" }),
+      repo("o/new", { githubCreatedAt: "2026-01-01T00:00:00Z", githubPushedAt: "2026-02-01T00:00:00Z" }),
+    ];
+    expect(names(sortRepos(dated, "newest"))).toEqual(["o/new", "o/old", "o/blank", "o/empty"]);
+    expect(names(sortRepos(dated, "updated"))).toEqual(["o/old", "o/new", "o/blank", "o/empty"]);
   });
 
   test("does not change the input", () => {

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { eq } from "drizzle-orm";
 import { setDb } from "../src/server/db/client";
 import { repositories, stargazers, user } from "../src/server/db/schema";
-import { setMonitoringForRepos } from "../src/server/services/repos";
+import { repoFields, setMonitoringForRepos } from "../src/server/services/repos";
 import { getUserSettings } from "../src/server/services/settings";
 import { listStargazers } from "../src/server/services/stargazers";
 import { createTestDb } from "./helpers";
@@ -49,6 +49,33 @@ describe("defaults", () => {
   test("new repositories are not monitored automatically", () => {
     expect(getUserSettings("u1").autoMonitorNew).toBe(false);
     expect(addRepo("u1", 1).monitored).toBe(false);
+  });
+});
+
+describe("repoFields", () => {
+  const remote = {
+    id: 1,
+    name: "r1",
+    full_name: "o/r1",
+    owner: { login: "o" },
+    html_url: "https://github.com/o/r1",
+    description: null,
+    private: false,
+    fork: false,
+    archived: false,
+    stargazers_count: 0,
+    created_at: "2026-01-02T03:04:05Z",
+    pushed_at: "2026-02-03T04:05:06Z",
+  };
+
+  test("keeps the GitHub creation and push dates", () => {
+    const row = addRepo("u1", 1, repoFields(remote));
+    expect(row.githubCreatedAt).toEqual(new Date(remote.created_at));
+    expect(row.githubPushedAt).toEqual(new Date(remote.pushed_at));
+  });
+
+  test("allows repositories that were never pushed to", () => {
+    expect(repoFields({ ...remote, pushed_at: null }).githubPushedAt).toBeNull();
   });
 });
 

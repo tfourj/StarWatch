@@ -29,7 +29,7 @@ export function wantsWebhook(repo: Repository): boolean {
   return repo.monitored && !repo.removedAt && repo.mode !== "polling";
 }
 
-function repoFields(remote: GitHubRepo) {
+export function repoFields(remote: GitHubRepo) {
   return {
     fullName: remote.full_name,
     name: remote.name,
@@ -40,6 +40,8 @@ function repoFields(remote: GitHubRepo) {
     fork: remote.fork,
     archived: remote.archived,
     starCount: remote.stargazers_count,
+    githubCreatedAt: new Date(remote.created_at),
+    githubPushedAt: remote.pushed_at ? new Date(remote.pushed_at) : null,
   };
 }
 

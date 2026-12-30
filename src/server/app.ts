@@ -6,6 +6,7 @@ import { requireAdmin, requireAuth, sessionMiddleware, type AppEnv, type AuthedE
 import { countUsers } from "./auth/registration";
 import { getConfig } from "./config";
 import { getDb } from "./db/client";
+import { withClientIp } from "./lib/client-ip";
 import { HttpError } from "./lib/http";
 import { webDir } from "./lib/web-dir";
 import { logger } from "./logger";
@@ -90,7 +91,7 @@ export function createApp() {
 
   app.route("/api/health", health);
   app.route("/api/webhooks", webhooks);
-  app.on(["GET", "POST"], "/api/auth/*", (c) => getAuth().handler(c.req.raw));
+  app.on(["GET", "POST"], "/api/auth/*", (c) => getAuth().handler(withClientIp(c)));
 
   app.use("/api/*", sessionMiddleware);
   app.route("/api/setup", setup);

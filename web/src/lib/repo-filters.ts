@@ -1,6 +1,6 @@
 import type { ChannelSummary, Repo, RepoMode } from "@/lib/types";
 
-export type RepoSort = "name" | "stars-desc" | "stars-asc";
+export type RepoSort = "name" | "stars-desc" | "stars-asc" | "newest" | "updated";
 export type ModeFilter = "all" | RepoMode;
 export type StatusFilter = "all" | "problems" | "active" | "failing" | "missing";
 /** A channel id, or repositories that send to no channel at all. */
@@ -25,6 +25,13 @@ export const SORT_OPTIONS: { value: RepoSort; label: string }[] = [
   { value: "name", label: "Name" },
   { value: "stars-desc", label: "Most stars" },
   { value: "stars-asc", label: "Fewest stars" },
+];
+
+/** Sort options for picking repositories to add. */
+export const ADD_SORT_OPTIONS: { value: RepoSort; label: string }[] = [
+  ...SORT_OPTIONS,
+  { value: "newest", label: "Newest" },
+  { value: "updated", label: "Last updated" },
 ];
 
 export const MODE_FILTER_OPTIONS: { value: ModeFilter; label: string }[] = [
@@ -91,10 +98,16 @@ export function hiddenCount(hidden: HiddenKinds) {
 
 const byName = (a: Repo, b: Repo) => a.fullName.localeCompare(b.fullName, undefined, { sensitivity: "base" });
 
-/** A sorted copy of `repos`. Ties on star count fall back to the name. */
+const timestamp = (value: string | null) => (value ? new Date(value).getTime() : 0);
+
+/** A sorted copy of `repos`. Ties fall back to the name, repositories without a date go last. */
 export function sortRepos(repos: Repo[], sort: RepoSort) {
   const sorted = [...repos];
   if (sort === "name") return sorted.sort(byName);
+  if (sort === "newest" || sort === "updated") {
+    const key = sort === "newest" ? "githubCreatedAt" : "githubPushedAt";
+    return sorted.sort((a, b) => timestamp(b[key]) - timestamp(a[key]) || byName(a, b));
+  }
   const dir = sort === "stars-desc" ? -1 : 1;
   return sorted.sort((a, b) => (a.starCount - b.starCount) * dir || byName(a, b));
 }

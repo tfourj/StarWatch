@@ -7,6 +7,7 @@ import { registerUser } from "../src/server/auth/registration";
 import { setConfig, type AppConfig } from "../src/server/config";
 import { setDb } from "../src/server/db/client";
 import { channels, user } from "../src/server/db/schema";
+import { CLIENT_IP_HEADER } from "../src/server/lib/client-ip";
 import { cipher } from "../src/server/lib/crypto";
 import { registerProvider } from "../src/server/notifications/providers";
 import { discord } from "../src/server/notifications/providers/discord";
@@ -77,6 +78,7 @@ beforeEach(() => {
     allowRegistration: true,
     timezone: "UTC",
     github: null,
+    trustProxy: true,
     isProduction: false,
   };
   setConfig(config);
@@ -207,7 +209,7 @@ describe("sending", () => {
 
 describe("sign-in hook", () => {
   const headers = (cookie?: string) =>
-    new Headers({ "user-agent": UA, "x-forwarded-for": "203.0.113.7", ...(cookie ? { cookie } : {}) });
+    new Headers({ "user-agent": UA, [CLIENT_IP_HEADER]: "203.0.113.7", ...(cookie ? { cookie } : {}) });
   const cookiesOf = (res: Response) =>
     res.headers
       .getSetCookie()

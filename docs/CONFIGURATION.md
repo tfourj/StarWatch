@@ -49,6 +49,7 @@ list; turning it back on imports it again. Saving a token for a different accoun
 | `BETTER_AUTH_SECRET`   | generated                 | Session signing secret, at least 32 characters                     |
 | `ENCRYPTION_SECRET`    | generated                 | Key for encrypting tokens and channel credentials                  |
 | `ALLOW_REGISTRATION`   | `false`                   | Let more users sign up after the first admin                       |
+| `TRUST_PROXY`          | `true`                    | Set to `false` without a reverse proxy, or IPs can be faked        |
 | `TZ`                   | `UTC`                     | Default timezone for `{time}` and dashboard days                   |
 | `GITHUB_CLIENT_ID`     |                           | Optional GitHub OAuth app for "Continue with GitHub"               |
 | `GITHUB_CLIENT_SECRET` |                           | Secret for the OAuth app                                           |
@@ -163,7 +164,8 @@ version restarts the tunnel. With `CLOUDFLARED_PATH` set, StarWatch uses that bi
 ## Reverse proxy, Coolify and Cloudflare
 
 - Set `BASE_URL` to the public HTTPS URL. It is used for webhook URLs and auth callbacks, and turns on secure cookies.
-- `X-Forwarded-*`, `X-Real-IP` and `CF-Connecting-IP` are trusted for client IPs.
+- Client IPs are only taken from a proxy on a private network, and `CF-Connecting-IP` only when that proxy was reached
+  from Cloudflare.
 - **Coolify:** deploy `docker-compose.yml` (published image) or build from this repository with the Dockerfile, set the domain,
   add the env vars and keep `/data` on a persistent volume. The container exposes port 4321.
 - **Cloudflare:** GitHub's webhook deliveries come from GitHub's servers and can be blocked as bots. Disable
