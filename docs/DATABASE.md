@@ -63,6 +63,8 @@ Values marked *encrypted* are AES-256-GCM ciphertext (key derived from `ENCRYPTI
 | `full_name`, `name`, `owner`, `html_url`, `description` |                        |
 | `private`, `fork`, `archived` | Flags from GitHub                                |
 | `star_count`        | Last known `stargazers_count`                              |
+| `github_created_at` | When the repo was created on GitHub                        |
+| `github_pushed_at`  | Last push on GitHub, null for empty repos                  |
 | `monitored`         | Monitoring on or off                                       |
 | `mode`              | `webhook`, `polling` or `both`                             |
 | `hook_id`           | GitHub webhook id                                          |
