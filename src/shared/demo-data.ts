@@ -23,6 +23,8 @@ export interface DemoRepo {
   private: boolean;
   fork: boolean;
   starCount: number;
+  githubCreatedAt: Date;
+  githubPushedAt: Date;
   monitored: boolean;
   mode: DemoRepoMode;
   hookId: number | null;
@@ -116,6 +118,8 @@ interface RepoSpec {
   name: string;
   description: string;
   stars: number;
+  createdDaysAgo: number;
+  pushedDaysAgo: number;
   monitored: boolean;
   mode: DemoRepoMode;
   private?: boolean;
@@ -129,6 +133,8 @@ const REPOS: RepoSpec[] = [
     name: "starwatch",
     description: "Self-hosted star alerts for your GitHub repos",
     stars: 1284,
+    createdDaysAgo: 460,
+    pushedDaysAgo: 1,
     monitored: true,
     mode: "webhook",
     weight: 6,
@@ -137,6 +143,8 @@ const REPOS: RepoSpec[] = [
     name: "tiny-http",
     description: "A minimal HTTP server in 300 lines",
     stars: 2317,
+    createdDaysAgo: 900,
+    pushedDaysAgo: 12,
     monitored: true,
     mode: "webhook",
     weight: 4,
@@ -145,6 +153,8 @@ const REPOS: RepoSpec[] = [
     name: "homelab-dash",
     description: "Dashboard for everything running at home",
     stars: 642,
+    createdDaysAgo: 540,
+    pushedDaysAgo: 3,
     monitored: true,
     mode: "both",
     weight: 3,
@@ -153,6 +163,8 @@ const REPOS: RepoSpec[] = [
     name: "cli-kit",
     description: "Batteries for building command line tools",
     stars: 315,
+    createdDaysAgo: 700,
+    pushedDaysAgo: 30,
     monitored: true,
     mode: "webhook",
     weight: 2,
@@ -161,6 +173,8 @@ const REPOS: RepoSpec[] = [
     name: "dotfiles",
     description: "My shell, editor and terminal setup",
     stars: 87,
+    createdDaysAgo: 1500,
+    pushedDaysAgo: 8,
     monitored: true,
     mode: "polling",
     weight: 1,
@@ -169,6 +183,8 @@ const REPOS: RepoSpec[] = [
     name: "aqua-sensor",
     description: "ESP32 pool temperature sensor",
     stars: 41,
+    createdDaysAgo: 200,
+    pushedDaysAgo: 45,
     monitored: true,
     mode: "polling",
     private: true,
@@ -178,6 +194,8 @@ const REPOS: RepoSpec[] = [
     name: "notes",
     description: "Personal notes",
     stars: 3,
+    createdDaysAgo: 90,
+    pushedDaysAgo: 20,
     monitored: false,
     mode: "webhook",
     private: true,
@@ -187,6 +205,8 @@ const REPOS: RepoSpec[] = [
     name: "old-experiments",
     description: "Things I tried once",
     stars: 12,
+    createdDaysAgo: 1100,
+    pushedDaysAgo: 800,
     monitored: false,
     mode: "webhook",
     fork: true,
@@ -196,6 +216,8 @@ const REPOS: RepoSpec[] = [
     name: "blog",
     description: "Source of my personal blog",
     stars: 28,
+    createdDaysAgo: 620,
+    pushedDaysAgo: 2,
     monitored: false,
     mode: "webhook",
     weight: 0,
@@ -234,6 +256,8 @@ export function generateDemoData(now = Date.now()): DemoData {
       private: Boolean(spec.private),
       fork: Boolean(spec.fork),
       starCount: spec.stars,
+      githubCreatedAt: new Date(now - spec.createdDaysAgo * DAY),
+      githubPushedAt: new Date(now - spec.pushedDaysAgo * DAY),
       monitored: spec.monitored,
       mode: spec.mode,
       hookId: hasHook ? 100 + i : null,
