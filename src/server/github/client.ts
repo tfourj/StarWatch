@@ -39,6 +39,8 @@ export interface GitHubRepo {
   fork: boolean;
   archived: boolean;
   stargazers_count: number;
+  created_at: string;
+  pushed_at: string | null;
 }
 
 export interface GitHubUserSummary {
