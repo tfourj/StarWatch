@@ -23,9 +23,9 @@ import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
+  ADD_SORT_OPTIONS,
   HIDE_OPTIONS,
   NO_HIDDEN_KINDS,
-  SORT_OPTIONS,
   hiddenCount,
   isVisible,
   matchesQuery,
@@ -119,14 +119,14 @@ export function AddRepositoriesDialog({
           </div>
           <div className="flex gap-2">
             <Select value={sort} onValueChange={(v) => setSort(v as RepoSort)}>
-              <SelectTrigger className="flex-1 sm:w-36 sm:flex-none" aria-label="Sort">
+              <SelectTrigger className="flex-1 sm:w-40 sm:flex-none" aria-label="Sort">
                 <span className="flex min-w-0 items-center gap-2">
                   <ArrowDownUp className="size-4 text-muted-foreground" />
                   <SelectValue />
                 </span>
               </SelectTrigger>
               <SelectContent>
-                {SORT_OPTIONS.map((o) => (
+                {ADD_SORT_OPTIONS.map((o) => (
                   <SelectItem key={o.value} value={o.value}>
                     {o.label}
                   </SelectItem>
