@@ -1,3 +1,4 @@
+import type { RepoSort } from "@shared/repo-sort";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowDownUp,
@@ -55,7 +56,6 @@ import {
   type ChannelFilter,
   type HiddenKinds,
   type ModeFilter,
-  type RepoSort,
   type StatusFilter,
 } from "@/lib/repo-filters";
 import type {
@@ -636,7 +636,7 @@ export function RepositoriesPage() {
               </SelectContent>
             </Select>
             <Select value={sort} onValueChange={(v) => setSort(v as RepoSort)}>
-              <SelectTrigger className="w-full sm:w-36" aria-label="Sort">
+              <SelectTrigger className="w-full sm:w-40" aria-label="Sort">
                 <span className="flex min-w-0 items-center gap-2">
                   <ArrowDownUp className="size-4 text-muted-foreground" />
                   <SelectValue />
@@ -696,10 +696,15 @@ export function RepositoriesPage() {
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <FilterHead label="Repository" active={hiddenCount(hidden) > 0} className="pl-4">
-                    <DropdownMenuCheckboxItem checked={sort === "name"} onCheckedChange={() => setSort("name")}>
-                      Sort by name
-                    </DropdownMenuCheckboxItem>
+                  <FilterHead label="Repository" active={hiddenCount(hidden) > 0 || sort === "updated"} className="pl-4">
+                    <ChoiceItems
+                      options={[
+                        { value: "name", label: "Sort by name" },
+                        { value: "updated", label: "Sort by last updated" },
+                      ]}
+                      value={sort}
+                      onChange={setSort}
+                    />
                     <DropdownMenuSeparator />
                     {HIDE_OPTIONS.map((o) => (
                       <DropdownMenuCheckboxItem
@@ -712,9 +717,9 @@ export function RepositoriesPage() {
                       </DropdownMenuCheckboxItem>
                     ))}
                   </FilterHead>
-                  <FilterHead label="Stars" active={sort !== "name"}>
+                  <FilterHead label="Stars" active={sort.startsWith("stars")}>
                     <ChoiceItems
-                      options={SORT_OPTIONS.filter((o) => o.value !== "name")}
+                      options={SORT_OPTIONS.filter((o) => o.value.startsWith("stars"))}
                       value={sort}
                       onChange={setSort}
                     />
