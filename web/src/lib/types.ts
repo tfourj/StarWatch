@@ -1,5 +1,6 @@
 import type { FrequencyTier } from "@shared/frequency";
 import type { MessageTemplates } from "@shared/templates";
+import type { RepoSort } from "@shared/repo-sort";
 import type { TimePreferences } from "@shared/time";
 
 export type Role = "admin" | "user";
@@ -29,6 +30,12 @@ export interface CurrentUser {
 export interface TimePreferencesView extends TimePreferences {
   /** `TZ` on the server, used for notifications while no timezone is chosen. */
   serverTimezone: string;
+}
+
+export interface RepoSortPreference {
+  /** Keep the sort chosen on the Repositories page. */
+  remember: boolean;
+  sort: RepoSort;
 }
 
 export interface RateLimit {

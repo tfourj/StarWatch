@@ -14,6 +14,7 @@ import {
 } from "@shared/demo-data";
 import { validateFrequencyTiers, type FrequencyTier } from "@shared/frequency";
 import { LOG_LEVELS, LogBuffer, type LogLevel } from "@shared/log-buffer";
+import { REPO_SORTS, type RepoSort } from "@shared/repo-sort";
 import { DEFAULT_TEMPLATES, type MessageTemplates } from "@shared/templates";
 import {
   DEFAULT_TIME_PREFERENCES,
@@ -25,6 +26,7 @@ import {
   type TimeStyle,
 } from "@shared/time";
 import { ApiError } from "@/lib/api";
+import type { RepoSortPreference } from "@/lib/types";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -64,6 +66,7 @@ interface State {
   logs: LogBuffer;
   seenVersion: string | null;
   timePreferences: TimePreferences;
+  repoSort: RepoSortPreference;
 }
 
 let state: State | null = null;
@@ -90,6 +93,7 @@ export function resetDemo(now = Date.now()) {
     logs: buildLogs(data, now),
     seenVersion: readStoredSeenVersion(),
     timePreferences: { ...DEFAULT_TIME_PREFERENCES },
+    repoSort: { remember: false, sort: "name" },
   };
   return state;
 }
@@ -153,6 +157,18 @@ function saveTimePreferences(body: Body) {
     prefs.timeStyle = body.timeStyle as TimeStyle;
   }
   return timePreferences();
+}
+
+/* ------------------------------ Repository sort ----------------------------- */
+
+function saveRepoSort(body: Body) {
+  const pref = getState().repoSort;
+  if (body.remember !== undefined && typeof body.remember !== "boolean") badRequest("remember must be true or false");
+  if (body.sort !== undefined && !REPO_SORTS.includes(body.sort as RepoSort)) badRequest("Invalid sort");
+  if (body.remember !== undefined) pref.remember = body.remember as boolean;
+  if (body.sort !== undefined) pref.sort = body.sort as RepoSort;
+  if (!pref.remember) pref.sort = "name";
+  return pref;
 }
 
 function notFound(what = "Not found"): never {
@@ -922,6 +938,8 @@ const ROUTES: [string, RegExp, Handler][] = [
   ["PUT", /^\/me\/seen-version$/, (_, __, body) => markSeenVersion(body)],
   ["GET", /^\/me\/preferences$/, () => timePreferences()],
   ["PUT", /^\/me\/preferences$/, (_, __, body) => saveTimePreferences(body)],
+  ["GET", /^\/me\/repo-sort$/, () => getState().repoSort],
+  ["PUT", /^\/me\/repo-sort$/, (_, __, body) => saveRepoSort(body)],
   ["GET", /^\/dashboard$/, () => dashboard()],
   ["GET", /^\/repos$/, () => listRepos()],
   ["POST", /^\/repos\/sync$/, () => unavailable("Syncing with GitHub")],

@@ -35,6 +35,15 @@ describe("demo api", () => {
     await expect(send("PUT", "/me/preferences", { timezone: "Mars/Olympus" })).rejects.toThrow("Unknown timezone");
   });
 
+  test("remembers the repository sort only while turned on", async () => {
+    await send("PUT", "/me/repo-sort", { sort: "stars-desc" });
+    expect(await get("/me/repo-sort")).toEqual({ remember: false, sort: "name" });
+    await send("PUT", "/me/repo-sort", { remember: true });
+    await send("PUT", "/me/repo-sort", { sort: "stars-desc" });
+    expect(await get("/me/repo-sort")).toEqual({ remember: true, sort: "stars-desc" });
+    await expect(send("PUT", "/me/repo-sort", { sort: "random" })).rejects.toThrow("Invalid sort");
+  });
+
   test("dashboard has stats, a 30 day chart and recent events", async () => {
     const d = await get("/dashboard");
     expect(d.stats.totalStars).toBeGreaterThan(4000);
