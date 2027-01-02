@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { CloudflaredSettings } from "@/components/cloudflared-settings";
+import { RepoSortSettings } from "@/components/repo-sort-settings";
 import { SecuritySettings } from "@/components/security-settings";
 import { TimeSettings } from "@/components/time-settings";
 import { ConfirmDialog, ErrorNote, Spinner } from "@/components/shared";
@@ -550,6 +551,7 @@ function AccountTab({ user }: { user: CurrentUser }) {
       </Card>
 
       <TimeSettings />
+      <RepoSortSettings />
     </div>
   );
 }
