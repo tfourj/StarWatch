@@ -43,6 +43,8 @@ Values marked *encrypted* are AES-256-GCM ciphertext (key derived from `ENCRYPTI
 | `timezone`                 | IANA timezone, null to use `TZ`                 |
 | `time_format`              | `auto`, `12h` or `24h`                          |
 | `time_style`               | `relative` or `absolute`                        |
+| `remember_repo_sort`       | Keep the sort chosen on Repositories (default off) |
+| `repo_sort`                | `name`, `stars-desc`, `stars-asc` or `updated`  |
 | `last_sync_at`             | Last repository and webhook sync                |
 | `last_poll_at`             | Last polling run                                |
 | `followers_enabled`        | Follower tracking on or off (default off)       |

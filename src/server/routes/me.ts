@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { REPO_SORTS, type RepoSort } from "../../shared/repo-sort";
 import { isValidTimeZone, TIME_FORMATS, TIME_STYLES, type TimeFormat, type TimeStyle } from "../../shared/time";
 import type { AuthedEnv } from "../auth/middleware";
 import { getConfig } from "../config";
@@ -7,6 +8,11 @@ import { getTimePreferences, getUserSettings, updateUserSettings } from "../serv
 
 function preferencesView(userId: string) {
   return { ...getTimePreferences(userId), serverTimezone: getConfig().timezone };
+}
+
+function repoSortView(userId: string) {
+  const s = getUserSettings(userId);
+  return { remember: s.rememberRepoSort, sort: s.repoSort };
 }
 
 export const me = new Hono<AuthedEnv>()
@@ -44,4 +50,21 @@ export const me = new Hono<AuthedEnv>()
     }
     if (Object.keys(patch).length) updateUserSettings(c.get("user").id, patch);
     return c.json(preferencesView(c.get("user").id));
+  })
+  // Sort of the Repositories page. It is only stored while remembering is on, and turning that off resets it.
+  .get("/repo-sort", (c) => c.json(repoSortView(c.get("user").id)))
+  .put("/repo-sort", async (c) => {
+    const userId = c.get("user").id;
+    const body = await readJson<{ remember?: unknown; sort?: unknown }>(c);
+    if (body.remember !== undefined && typeof body.remember !== "boolean") {
+      throw new HttpError(400, "remember must be true or false");
+    }
+    if (body.sort !== undefined && !REPO_SORTS.includes(body.sort as RepoSort)) {
+      throw new HttpError(400, "Invalid sort");
+    }
+    const current = repoSortView(userId);
+    const remember = body.remember ?? current.remember;
+    const sort = (body.sort as RepoSort | undefined) ?? current.sort;
+    updateUserSettings(userId, { rememberRepoSort: remember, repoSort: remember ? sort : "name" });
+    return c.json(repoSortView(userId));
   });

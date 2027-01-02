@@ -43,7 +43,7 @@ StarWatch/
 │   │   ├── notifications/      Provider interface, providers, link formatting, dispatcher and retry worker
 │   │   ├── jobs/               Background scheduler
 │   │   └── routes/             API route modules
-│   └── shared/                 Code shared by server and frontend (templates, channels, frequency, demo data)
+│   └── shared/                 Code shared by server and frontend (templates, channels, frequency, repo sorts, demo data)
 ├── web/
 │   ├── index.html
 │   ├── sw.js                   Service worker template, built into /sw.js with the files to precache

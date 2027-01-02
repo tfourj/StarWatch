@@ -30,8 +30,8 @@ import {
   isVisible,
   matchesQuery,
   sortRepos,
+  type AddRepoSort,
   type HiddenKinds,
-  type RepoSort,
 } from "@/lib/repo-filters";
 import type { Repo, RepoMode } from "@/lib/types";
 import { formatNumber } from "@/lib/utils";
@@ -59,7 +59,7 @@ export function AddRepositoriesDialog({
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [mode, setMode] = useState<RepoMode>("webhook");
-  const [sort, setSort] = useState<RepoSort>("name");
+  const [sort, setSort] = useState<AddRepoSort>("name");
   const [hidden, setHidden] = useState<HiddenKinds>(NO_HIDDEN_KINDS);
 
   useEffect(() => {
@@ -118,7 +118,7 @@ export function AddRepositoriesDialog({
             />
           </div>
           <div className="flex gap-2">
-            <Select value={sort} onValueChange={(v) => setSort(v as RepoSort)}>
+            <Select value={sort} onValueChange={(v) => setSort(v as AddRepoSort)}>
               <SelectTrigger className="flex-1 sm:w-40 sm:flex-none" aria-label="Sort">
                 <span className="flex min-w-0 items-center gap-2">
                   <ArrowDownUp className="size-4 text-muted-foreground" />

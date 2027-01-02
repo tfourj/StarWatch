@@ -1,3 +1,4 @@
+import type { RepoSort } from "@shared/repo-sort";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowDownUp,
@@ -37,6 +38,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useRepoSort, useSaveRepoSort } from "@/hooks/use-session";
 import { api, errorMessage } from "@/lib/api";
 import {
   HIDE_OPTIONS,
@@ -55,7 +57,6 @@ import {
   type ChannelFilter,
   type HiddenKinds,
   type ModeFilter,
-  type RepoSort,
   type StatusFilter,
 } from "@/lib/repo-filters";
 import type {
@@ -461,7 +462,7 @@ function RepoRow({
 }
 
 export function RepositoriesPage() {
-  const { data, isPending, error } = useQuery({
+  const { data, isPending: reposPending, error } = useQuery({
     queryKey: ["repos"],
     queryFn: () => api.get<ReposResponse>("/repos"),
     // Poll faster while stargazer imports are queued or running.
@@ -469,10 +470,14 @@ export function RepositoriesPage() {
       q.state.data?.repos.some((r) => r.monitored && !r.backfilledAt && !r.backfillError) ? 3_000 : 20_000,
   });
   const mutations = useRepoMutations();
+  const { data: savedSort, isPending: sortPending } = useRepoSort();
+  const saveSort = useSaveRepoSort();
+  const isPending = reposPending || sortPending;
   const [query, setQuery] = useState("");
   const [modeFilter, setModeFilter] = useState<ModeFilter>("all");
   const [status, setStatus] = useState<StatusFilter>("all");
-  const [sort, setSort] = useState<RepoSort>("name");
+  const [pickedSort, setPickedSort] = useState<RepoSort | null>(null);
+  const sort = pickedSort ?? savedSort?.sort ?? "name";
   const [channelFilter, setChannelFilter] = useState<ChannelFilter>("all");
   const [hidden, setHidden] = useState<HiddenKinds>(NO_HIDDEN_KINDS);
   const [adding, setAdding] = useState(false);
@@ -507,6 +512,11 @@ export function RepositoriesPage() {
     hiddenCount(hidden) > 0;
   const customized = filtered || sort !== "name";
   const monitoredShown = repos.filter((r) => r.monitored);
+
+  function setSort(next: RepoSort) {
+    setPickedSort(next);
+    if (savedSort?.remember) saveSort.mutate({ sort: next }, { onError: (err) => toast.error(errorMessage(err)) });
+  }
 
   function clearFilters() {
     setQuery("");
@@ -600,7 +610,7 @@ export function RepositoriesPage() {
       )}
 
       <Card className="py-0">
-        {tracked.length > 0 && (
+        {!isPending && tracked.length > 0 && (
           <div className="flex flex-col gap-2 border-b p-4 sm:flex-row sm:items-center">
             <div className="relative flex-1">
               <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -636,7 +646,7 @@ export function RepositoriesPage() {
               </SelectContent>
             </Select>
             <Select value={sort} onValueChange={(v) => setSort(v as RepoSort)}>
-              <SelectTrigger className="w-full sm:w-36" aria-label="Sort">
+              <SelectTrigger className="w-full sm:w-40" aria-label="Sort">
                 <span className="flex min-w-0 items-center gap-2">
                   <ArrowDownUp className="size-4 text-muted-foreground" />
                   <SelectValue />
@@ -696,10 +706,15 @@ export function RepositoriesPage() {
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <FilterHead label="Repository" active={hiddenCount(hidden) > 0} className="pl-4">
-                    <DropdownMenuCheckboxItem checked={sort === "name"} onCheckedChange={() => setSort("name")}>
-                      Sort by name
-                    </DropdownMenuCheckboxItem>
+                  <FilterHead label="Repository" active={hiddenCount(hidden) > 0 || sort === "updated"} className="pl-4">
+                    <ChoiceItems
+                      options={[
+                        { value: "name", label: "Sort by name" },
+                        { value: "updated", label: "Sort by last updated" },
+                      ]}
+                      value={sort}
+                      onChange={setSort}
+                    />
                     <DropdownMenuSeparator />
                     {HIDE_OPTIONS.map((o) => (
                       <DropdownMenuCheckboxItem
@@ -712,9 +727,9 @@ export function RepositoriesPage() {
                       </DropdownMenuCheckboxItem>
                     ))}
                   </FilterHead>
-                  <FilterHead label="Stars" active={sort !== "name"}>
+                  <FilterHead label="Stars" active={sort.startsWith("stars")}>
                     <ChoiceItems
-                      options={SORT_OPTIONS.filter((o) => o.value !== "name")}
+                      options={SORT_OPTIONS.filter((o) => o.value.startsWith("stars"))}
                       value={sort}
                       onChange={setSort}
                     />

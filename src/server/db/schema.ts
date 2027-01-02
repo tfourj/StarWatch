@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import type { FrequencyTier } from "../../shared/frequency";
+import { REPO_SORTS } from "../../shared/repo-sort";
 import { TIME_FORMATS, TIME_STYLES } from "../../shared/time";
 
 const timestamps = {
@@ -116,6 +117,9 @@ export const userSettings = sqliteTable("user_settings", {
   timezone: text("timezone"),
   timeFormat: text("time_format", { enum: TIME_FORMATS }).notNull().default("auto"),
   timeStyle: text("time_style", { enum: TIME_STYLES }).notNull().default("relative"),
+  /** Keep the sort chosen on the Repositories page. */
+  rememberRepoSort: integer("remember_repo_sort", { mode: "boolean" }).notNull().default(false),
+  repoSort: text("repo_sort", { enum: REPO_SORTS }).notNull().default("name"),
   lastSyncAt: integer("last_sync_at", { mode: "timestamp_ms" }),
   lastSyncError: text("last_sync_error"),
   lastPollAt: integer("last_poll_at", { mode: "timestamp_ms" }),
