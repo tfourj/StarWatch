@@ -2,6 +2,25 @@
 
 All notable changes to StarWatch are listed here. The newest version is at the top.
 
+## [1.3.0] - 2027-01-02
+
+### Added
+
+- Sort repositories by **Last updated**, on the Repositories page and in the **Add repositories** dialog. The dialog can also sort by **Newest**.
+- **Remember sorting** in **Settings → Account → Repositories** opens the Repositories page with the sort you last picked, on all your devices. Off by default.
+- `TRUST_PROXY` setting. Set it to `false` when StarWatch is reachable without a reverse proxy.
+
+### Changed
+
+- The Logs page is split into pages.
+- Long lists in dialogs and on the Followers page use a matching slim scrollbar.
+- Client IPs are only read from a proxy on a private network, and `CF-Connecting-IP` only when that proxy was reached from Cloudflare. `X-Real-IP` is no longer used.
+
+### Fixed
+
+- Visitors could fake their IP address in rate limits, sessions, login alerts and logs by sending proxy headers.
+- The Followers page was wider than the screen on small devices.
+
 ## [1.2.0] - 2026-11-12
 
 ### Added
